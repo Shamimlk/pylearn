@@ -47,3 +47,13 @@
 - [x] Mobile responsiveness check
 - [x] Footer with "Made by Ehtesham Malik Innovations"
 - [x] Final checkpoint and publish
+
+
+## Phase 8: OCR Exam Practice (NEW)
+- [x] OCR exam questions data (covering all 15 topics, multiple difficulty levels)
+- [x] Exam Practice page with question browser and filtering
+- [x] Exam question detail view with live feedback
+- [x] Mark scheme display and explanation
+- [x] Topic-based revision practice
+- [x] Navbar link to OCR Exam Practice
+- [x] Dashboard integration showing exam practice stats

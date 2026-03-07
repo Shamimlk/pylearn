@@ -25,6 +25,7 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/courses", label: "Courses" },
+    { href: "/exam-practice", label: "Exam Practice" },
     { href: "/dashboard", label: "Dashboard", auth: true },
     { href: "/progress", label: "Progress", auth: true },
   ];

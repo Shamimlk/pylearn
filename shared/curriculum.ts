@@ -46,6 +46,32 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface OCRExamQuestion {
+  id: string;
+  topicId: string;
+  difficulty: "easy" | "medium" | "hard";
+  type: "short_answer" | "code_trace" | "code_write" | "multiple_choice";
+  question: string;
+  code?: string;
+  context?: string;
+  expectedAnswer?: string;
+  options?: string[];
+  correctIndex?: number;
+  markScheme: string;
+  marks: number;
+  examBoard: "OCR";
+  year?: number;
+}
+
+export interface OCRExamPaper {
+  id: string;
+  title: string;
+  difficulty: "easy" | "medium" | "hard";
+  totalMarks: number;
+  questions: OCRExamQuestion[];
+  estimatedTime: number;
+}
+
 export const CURRICULUM: Topic[] = [
   // ─── FOUNDATION ──────────────────────────────────────────────────────────
   {
@@ -1718,6 +1744,196 @@ export const BADGES = [
   { id: "oop-master", title: "OOP Master", description: "Complete the OOP topic", icon: "🏗️", color: "indigo" },
   { id: "five-lessons", title: "Halfway There", description: "Complete 5 lessons", icon: "🔥", color: "orange" },
   { id: "all-complete", title: "Python Champion", description: "Complete all 15 topics", icon: "🐍", color: "gold" },
+];
+
+export const OCR_EXAM_QUESTIONS: OCRExamQuestion[] = [
+  // Foundation Level Questions
+  {
+    id: "ocr-q-1",
+    topicId: "topic-1",
+    difficulty: "easy",
+    type: "short_answer",
+    question: "What is a program? Give one example of how programs are used in everyday life.",
+    markScheme: "A program is a set of instructions that tells a computer what to do. Examples: online banking, social media, GPS navigation, etc. (1 mark for definition, 1 mark for valid example)",
+    marks: 2,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-2",
+    topicId: "topic-2",
+    difficulty: "easy",
+    type: "code_trace",
+    question: "What is the output of the following code?",
+    code: `x = 5\ny = 10\nprint(x + y)\nprint(y - x)`,
+    markScheme: "Line 1: 15\nLine 2: 5\n(1 mark each)",
+    marks: 2,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-3",
+    topicId: "topic-3",
+    difficulty: "medium",
+    type: "code_write",
+    question: "Write a program that asks the user for their age and prints a message saying whether they are a teenager (13-19) or not.",
+    markScheme: "Must use input() to get age, convert to int, use if/else to check range, print appropriate message. (1 mark input, 1 mark conversion, 1 mark condition, 1 mark output)",
+    marks: 4,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-4",
+    topicId: "topic-4",
+    difficulty: "medium",
+    type: "code_trace",
+    question: "Trace the output of this loop:",
+    code: `for i in range(1, 4):\n    print(i * 2)`,
+    markScheme: "Output:\n2\n4\n6\n(1 mark each line)",
+    marks: 3,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-5",
+    topicId: "topic-5",
+    difficulty: "medium",
+    type: "code_write",
+    question: "Write a function that takes a list of numbers and returns the sum of all numbers greater than 5.",
+    markScheme: "Must define function, iterate through list, check condition, accumulate sum, return result. (1 mark function definition, 1 mark loop, 1 mark condition, 1 mark return)",
+    marks: 4,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-6",
+    topicId: "topic-6",
+    difficulty: "hard",
+    type: "code_trace",
+    question: "What does this code output?",
+    code: `def mystery(n):\n    if n <= 1:\n        return 1\n    else:\n        return n * mystery(n-1)\n\nprint(mystery(5))`,
+    markScheme: "This is the factorial function. mystery(5) = 5! = 120. (2 marks for correct answer with explanation)",
+    marks: 2,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-7",
+    topicId: "topic-7",
+    difficulty: "hard",
+    type: "code_write",
+    question: "Write a program that reads a string and counts how many vowels (a, e, i, o, u) it contains.",
+    markScheme: "Must get string input, iterate through characters, check if vowel, count occurrences, display result. (1 mark input, 1 mark iteration, 1 mark condition, 1 mark counting, 1 mark output)",
+    marks: 5,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-8",
+    topicId: "topic-8",
+    difficulty: "medium",
+    type: "multiple_choice",
+    question: "Which of the following is a valid variable name in Python?",
+    options: ["2myvar", "my-var", "my_var", "my var"],
+    correctIndex: 2,
+    markScheme: "Variable names cannot start with a number, cannot contain hyphens or spaces. Only my_var is valid.",
+    marks: 1,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-9",
+    topicId: "topic-9",
+    difficulty: "hard",
+    type: "code_write",
+    question: "Write a program that creates a dictionary of student names and their scores, then finds and displays the student with the highest score.",
+    markScheme: "Must create dictionary, iterate through it, compare values, track maximum, display result. (1 mark dict creation, 1 mark iteration, 1 mark comparison, 1 mark tracking max, 1 mark output)",
+    marks: 5,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-10",
+    topicId: "topic-10",
+    difficulty: "hard",
+    type: "code_trace",
+    question: "What is the output of this code?",
+    code: `class Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return self.name + \" makes a sound\"\n\ndog = Animal(\"Dog\")\nprint(dog.speak())`,
+    markScheme: "Output: Dog makes a sound\n(2 marks for correct output)",
+    marks: 2,
+    examBoard: "OCR",
+  },
+  // Intermediate Level Questions
+  {
+    id: "ocr-q-11",
+    topicId: "topic-6",
+    difficulty: "hard",
+    type: "code_write",
+    question: "Write a recursive function that calculates the nth Fibonacci number.",
+    markScheme: "Must define recursive function with base case, recursive case, and correct return. (2 marks base case, 2 marks recursive case, 1 mark return)",
+    marks: 5,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-12",
+    topicId: "topic-7",
+    difficulty: "medium",
+    type: "code_trace",
+    question: "What does this code output?",
+    code: `text = \"PYTHON\"\nfor i in range(len(text)):\n    print(text[i])`,
+    markScheme: "Outputs each character on a new line: P Y T H O N (1 mark each)",
+    marks: 6,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-13",
+    topicId: "topic-8",
+    difficulty: "hard",
+    type: "code_write",
+    question: "Write a program that reads a list of numbers from the user and sorts them in ascending order without using the built-in sort() function.",
+    markScheme: "Must implement sorting algorithm (bubble sort, selection sort, etc.), get input, sort, display. (2 marks algorithm, 1 mark input, 1 mark output)",
+    marks: 4,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-14",
+    topicId: "topic-11",
+    difficulty: "medium",
+    type: "code_trace",
+    question: "What is the output?",
+    code: `numbers = [1, 2, 3, 4, 5]\nresult = [x*2 for x in numbers if x > 2]\nprint(result)`,
+    markScheme: "Output: [6, 8, 10]\n(2 marks for correct list comprehension result)",
+    marks: 2,
+    examBoard: "OCR",
+  },
+  {
+    id: "ocr-q-15",
+    topicId: "topic-12",
+    difficulty: "hard",
+    type: "code_write",
+    question: "Create a class called 'Rectangle' with methods to calculate area and perimeter.",
+    markScheme: "Must define class with __init__, area method, perimeter method. (1 mark class, 1 mark __init__, 1 mark area, 1 mark perimeter)",
+    marks: 4,
+    examBoard: "OCR",
+  },
+];
+
+export const OCR_EXAM_PAPERS: OCRExamPaper[] = [
+  {
+    id: "ocr-paper-1",
+    title: "Foundation Level Revision Paper",
+    difficulty: "easy",
+    totalMarks: 20,
+    estimatedTime: 30,
+    questions: OCR_EXAM_QUESTIONS.filter(q => q.difficulty === "easy"),
+  },
+  {
+    id: "ocr-paper-2",
+    title: "Intermediate Level Revision Paper",
+    difficulty: "medium",
+    totalMarks: 30,
+    estimatedTime: 45,
+    questions: OCR_EXAM_QUESTIONS.filter(q => q.difficulty === "medium"),
+  },
+  {
+    id: "ocr-paper-3",
+    title: "Advanced Level Revision Paper",
+    difficulty: "hard",
+    totalMarks: 40,
+    estimatedTime: 60,
+    questions: OCR_EXAM_QUESTIONS.filter(q => q.difficulty === "hard"),
+  },
 ];
 
 export const LEVEL_INFO = {

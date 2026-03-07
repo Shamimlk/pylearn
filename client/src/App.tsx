@@ -13,6 +13,8 @@ import LessonPage from "./pages/LessonPage";
 import Dashboard from "./pages/Dashboard";
 import Progress from "./pages/Progress";
 import QuizPage from "./pages/QuizPage";
+import ExamPractice from "./pages/ExamPractice";
+import ExamQuestion from "./pages/ExamQuestion";
 
 function Router() {
   return (
@@ -25,6 +27,8 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/progress" component={Progress} />
       <Route path="/quiz/:quizId" component={QuizPage} />
+      <Route path="/exam-practice" component={ExamPractice} />
+      <Route path="/exam-question/:questionId" component={ExamQuestion} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
