@@ -11,7 +11,13 @@ import {
   getBestQuizScore,
   getUserBadges,
   awardBadge,
+  saveExamAttempt,
+  getExamAttemptsByQuestion,
+  getAttemptCountForQuestion,
+  upsertTopicMarks,
 } from "./db";
+import { invokeLLM } from "./_core/llm";
+import { OCR_EXAM_QUESTIONS } from "../shared/curriculum";
 import { CURRICULUM, QUIZZES, BADGES } from "../shared/curriculum";
 
 export const appRouter = router({
@@ -158,6 +164,137 @@ export const appRouter = router({
     getMyBadges: protectedProcedure.query(async ({ ctx }) => {
       return getUserBadges(ctx.user.id);
     }),
+  }),
+
+  // ─── Exam Practice (protected) ────────────────────────────────────────────
+  exam: router({
+    gradeAnswer: protectedProcedure
+      .input(z.object({
+        questionId: z.string(),
+        studentAnswer: z.string(),
+        markScheme: z.string(),
+        totalMarks: z.number(),
+        questionType: z.enum(["short_answer", "code_trace", "code_write", "multiple_choice"]),
+      }))
+      .mutation(async ({ input }) => {
+        try {
+          const prompt = `You are an expert Python teacher grading OCR exam questions.
+
+Question Type: ${input.questionType}
+Mark Scheme: ${input.markScheme}
+Total Marks Available: ${input.totalMarks}
+
+Student's Answer:
+${input.studentAnswer}
+
+Please grade this answer and provide:
+1. Marks obtained (0-${input.totalMarks})
+2. Detailed feedback on what the student did well and what needs improvement
+3. Specific suggestions to improve the answer
+
+Respond in JSON format:
+{
+  "marksObtained": <number>,
+  "feedback": "<detailed feedback>",
+  "suggestions": "<improvement suggestions>"
+}`;
+
+          const response = await invokeLLM({
+            messages: [
+              { role: "system", content: "You are an expert Python teacher grading exam questions. Always respond with valid JSON." },
+              { role: "user", content: prompt },
+            ],
+            response_format: {
+              type: "json_schema",
+              json_schema: {
+                name: "exam_grading",
+                strict: true,
+                schema: {
+                  type: "object",
+                  properties: {
+                    marksObtained: { type: "integer", description: "Marks obtained" },
+                    feedback: { type: "string", description: "Detailed feedback" },
+                    suggestions: { type: "string", description: "Improvement suggestions" },
+                  },
+                  required: ["marksObtained", "feedback", "suggestions"],
+                  additionalProperties: false,
+                },
+              },
+            },
+          });
+
+          const content = response.choices[0]?.message?.content;
+          if (!content) throw new Error("No response from LLM");
+
+          const contentStr = typeof content === 'string' ? content : JSON.stringify(content);
+          const result = JSON.parse(contentStr);
+          return {
+            marksObtained: Math.min(Math.max(result.marksObtained, 0), input.totalMarks),
+            feedback: result.feedback,
+            suggestions: result.suggestions,
+          };
+        } catch (error) {
+          console.error("Grading error:", error);
+          return {
+            marksObtained: 0,
+            feedback: "Unable to grade at this time. Please try again later.",
+            suggestions: "Review the mark scheme and compare with your answer.",
+          };
+        }
+      }),
+
+    saveAttempt: protectedProcedure
+      .input(z.object({
+        questionId: z.string(),
+        studentAnswer: z.string(),
+        attemptNumber: z.number(),
+        marksObtained: z.number(),
+        totalMarks: z.number(),
+        aiGradingFeedback: z.string(),
+        improvementSuggestions: z.string(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await saveExamAttempt({
+          userId: ctx.user.id,
+          questionId: input.questionId,
+          attemptNumber: input.attemptNumber,
+          studentAnswer: input.studentAnswer,
+          marksObtained: input.marksObtained,
+          totalMarks: input.totalMarks,
+          aiGradingFeedback: input.aiGradingFeedback,
+          improvementSuggestions: input.improvementSuggestions,
+          gradedAt: new Date(),
+        });
+
+        // Find the topic for this question and update marks
+        const examQuestion = OCR_EXAM_QUESTIONS.find(q => q.id === input.questionId);
+        if (examQuestion) {
+          const topic = CURRICULUM.find(t => t.id === examQuestion.topicId);
+          if (topic) {
+            await upsertTopicMarks({
+              userId: ctx.user.id,
+              topicId: topic.id,
+              totalMarksObtained: input.marksObtained,
+              totalMarksPossible: input.totalMarks,
+              attemptCount: 1,
+            });
+          }
+        }
+
+        return { success: true };
+      }),
+
+    getAttempts: protectedProcedure
+      .input(z.object({ questionId: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return getExamAttemptsByQuestion(ctx.user.id, input.questionId);
+      }),
+
+    getAttemptCount: protectedProcedure
+      .input(z.object({ questionId: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return getAttemptCountForQuestion(ctx.user.id, input.questionId);
+      }),
   }),
 });
 

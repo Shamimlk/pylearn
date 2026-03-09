@@ -15,7 +15,7 @@ export const users = mysqlTable("users", {
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["user", "admin", "teacher"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -65,3 +65,61 @@ export const userBadges = mysqlTable("user_badges", {
 
 export type UserBadge = typeof userBadges.$inferSelect;
 export type InsertUserBadge = typeof userBadges.$inferInsert;
+
+// Exam question attempts with AI grading
+export const examAttempts = mysqlTable("exam_attempts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  questionId: varchar("questionId", { length: 64 }).notNull(),
+  attemptNumber: int("attemptNumber").default(1).notNull(),
+  studentAnswer: text("studentAnswer").notNull(),
+  marksObtained: int("marksObtained"),
+  totalMarks: int("totalMarks").notNull(),
+  aiGradingFeedback: text("aiGradingFeedback"),
+  improvementSuggestions: text("improvementSuggestions"),
+  gradedAt: timestamp("gradedAt"),
+  attemptedAt: timestamp("attemptedAt").defaultNow().notNull(),
+});
+
+export type ExamAttempt = typeof examAttempts.$inferSelect;
+export type InsertExamAttempt = typeof examAttempts.$inferInsert;
+
+// Classes created by teachers
+export const classes = mysqlTable("classes", {
+  id: int("id").autoincrement().primaryKey(),
+  teacherId: int("teacherId").notNull(),
+  className: varchar("className", { length: 255 }).notNull(),
+  classCode: varchar("classCode", { length: 20 }).notNull().unique(),
+  description: text("description"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Class = typeof classes.$inferSelect;
+export type InsertClass = typeof classes.$inferInsert;
+
+// Student enrollment in classes
+export const classEnrollments = mysqlTable("class_enrollments", {
+  id: int("id").autoincrement().primaryKey(),
+  studentId: int("studentId").notNull(),
+  classId: int("classId").notNull(),
+  enrolledAt: timestamp("enrolledAt").defaultNow().notNull(),
+});
+
+export type ClassEnrollment = typeof classEnrollments.$inferSelect;
+export type InsertClassEnrollment = typeof classEnrollments.$inferInsert;
+
+// Topic-wise marks tracking
+export const topicMarks = mysqlTable("topic_marks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  topicId: varchar("topicId", { length: 64 }).notNull(),
+  totalMarksObtained: int("totalMarksObtained").default(0).notNull(),
+  totalMarksPossible: int("totalMarksPossible").default(0).notNull(),
+  attemptCount: int("attemptCount").default(0).notNull(),
+  lastAttemptedAt: timestamp("lastAttemptedAt"),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type TopicMarks = typeof topicMarks.$inferSelect;
+export type InsertTopicMarks = typeof topicMarks.$inferInsert;

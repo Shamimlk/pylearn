@@ -57,3 +57,30 @@
 - [x] Topic-based revision practice
 - [x] Navbar link to OCR Exam Practice
 - [x] Dashboard integration showing exam practice stats
+
+
+## Phase 9: AI Grading & Enhanced Exam Practice
+- [x] Hide/show mark scheme toggle on exam question page
+- [x] Retake system (3 attempts per question)
+- [x] Store exam attempts in database
+- [x] AI-powered answer grading using LLM
+- [x] Live feedback generation based on mark scheme
+- [x] Improvement suggestions from AI
+- [x] Exam attempt history tracking
+
+## Phase 10: Teacher Dashboard & Class Management
+- [x] Teacher role and permissions system
+- [x] Class creation and management
+- [x] Generate unique class codes for students
+- [x] Student enrollment via class code
+- [x] Teacher dashboard main page
+- [x] Teacher progress view (past papers)
+- [x] Teacher progress view (topic-wise)
+- [x] View individual student progress
+
+## Phase 11: Enhanced Progress Tracking
+- [x] Student marks per topic display
+- [x] Exam attempt history in progress page
+- [x] Topic-wise score breakdown
+- [x] Exam paper results and scores
+- [x] Retake attempt tracking

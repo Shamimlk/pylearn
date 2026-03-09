@@ -15,6 +15,13 @@
       "when": 1772836687346,
       "tag": "0001_light_lady_bullseye",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1773093526496,
+      "tag": "0002_thankful_giant_man",
+      "breakpoints": true
     }
   ]
 }
